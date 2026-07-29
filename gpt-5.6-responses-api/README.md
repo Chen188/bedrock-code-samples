@@ -38,6 +38,8 @@ it from your caller identity or from an env var (`AWS_ACCOUNT_ID`, `REPRO_ACCOUN
 | `repro_responses_api.py` | Main harness: API methods, ~31 create params, tool types, input-item variants, structured output, multimodal, MCP connector validation. Dumps raw responses for audit. `--list` to see probe ids, `--only C1,C6` to select. |
 | `repro_gap.py` | Gap probes filling coverage holes left by the main harness. |
 | `repro_multiagent.py` | Confirms the server-side multi-agent tree is unsupported (rejected at the schema layer). Reuses the signing plumbing from `repro_responses_api.py`. |
+| `bedrock_5_6_capabilities.py` | Broad capability sweep (uses `litellm`): tools, multimodal, and **S3 input** — `input_image.image_url` / `file_url` accept `s3://` (http(s) rejected). S3 checks run only when `GPT56_S3_BUCKET` is set. Depends on `bedrock_5_6.py`. |
+| `bedrock_5_6.py` | Shared helper: registers the GPT-5.6 model ids with `litellm` and points it at the Bedrock Responses endpoint. Imported by `bedrock_5_6_capabilities.py`. |
 
 ### Prompt caching
 | File | What it probes |
@@ -56,6 +58,7 @@ it from your caller identity or from an env var (`AWS_ACCOUNT_ID`, `REPRO_ACCOUN
 |---|---|
 | `provision_gateway.py` | Provisions an AgentCore **Gateway** (`authorizerType: AWS_IAM`) fronting a Lambda MCP target, with the IAM role + Lambda resource policy the connector needs. Prints the Gateway ARN. Account resolved from your credentials. |
 | `verify_agentcore_mcp.py` | Verifies an MCP connector two ways: (A) direct SigV4 MCP call, and (B) GPT-5.6 `connector_id` → the ARN, asserting the full `mcp_list_tools` + `mcp_call` lifecycle. Set `AGENTCORE_ARN` to the Gateway/Lambda ARN under test. |
+| `agentcore-mcp-bridge.py` | Generic stdio↔streamable-http MCP bridge with SigV4 signing — lets a stdio MCP client (e.g. Claude Code) call any AgentCore Gateway, such as a web-search gateway. Set `AGENTCORE_GATEWAY_ID` to your gateway id. |
 
 ## Remote MCP: key facts
 
