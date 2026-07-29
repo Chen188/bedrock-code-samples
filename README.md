@@ -26,6 +26,15 @@ This repository contains examples and demonstrations for working with AWS Bedroc
   - API key authentication
   - Shared types and utilities
 
+### GPT-5.6 Responses API Probes (`gpt-5.6-responses-api/`)
+
+Reproducible SigV4 probes for the OpenAI **Responses API** surface of `openai.gpt-5.6-*`
+on Amazon Bedrock (`bedrock-mantle`) — no `litellm`, raw HTTP so the exact wire
+surface is exercised. Covers:
+  - Responses API method / parameter / tool-type / structured-output / multimodal compatibility
+  - Prompt caching: TTL behavior, the 4-breakpoint cap, and the 1024-token gate + increment threshold
+  - Remote MCP via AgentCore Gateway / Lambda connectors (end-to-end verify + provisioning)
+
 ## Prerequisites
 
 - AWS credentials configured (via AWS CLI, environment variables, or IAM role)
@@ -82,9 +91,11 @@ go run .
 Examples include support for:
 - Claude models (Haiku, Sonnet)
 - Amazon Nova models (Lite)
+- OpenAI GPT-5.6 (`sol` / `terra` / `luna`) via the Bedrock Responses API
 - Various model configurations and parameters
 
 ## Documentation
 
 For detailed usage instructions, see the README files in individual example directories:
 - [Go Invoke Model Examples](golang/invoke_model/README.md)
+- [GPT-5.6 Responses API Probes](gpt-5.6-responses-api/README.md)
