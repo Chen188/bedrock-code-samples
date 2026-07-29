@@ -40,6 +40,7 @@ it from your caller identity or from an env var (`AWS_ACCOUNT_ID`, `REPRO_ACCOUN
 | `repro_multiagent.py` | Confirms the server-side multi-agent tree is unsupported (rejected at the schema layer). Reuses the signing plumbing from `repro_responses_api.py`. |
 | `bedrock_5_6_capabilities.py` | Broad capability sweep (uses `litellm`): tools, multimodal, and **S3 input** — `input_image.image_url` / `file_url` accept `s3://` (http(s) rejected). S3 checks run only when `GPT56_S3_BUCKET` is set. Depends on `bedrock_5_6.py`. |
 | `bedrock_5_6.py` | Shared helper: registers the GPT-5.6 model ids with `litellm` and points it at the Bedrock Responses endpoint. Imported by `bedrock_5_6_capabilities.py`. |
+| `probe_s3_input_perms.py` | Decisive A/B (self-contained SigV4): reads an `s3://` image with **no bucket policy** vs a bucket policy trusting `bedrock.amazonaws.com`, using OCR to confirm the image was truly read. Shows S3 input is **caller-credential pass-through** — no Bedrock bucket policy needed. Creates & cleans up a temp bucket in your account. |
 
 ### Prompt caching
 | File | What it probes |
@@ -69,6 +70,18 @@ it from your caller identity or from an env var (`AWS_ACCOUNT_ID`, `REPRO_ACCOUN
 - Gateway inbound uses `AWS_IAM` (Bedrock reaches it via SigV4 — no OAuth/IdP needed).
 - Authorization service principal is **`bedrock-agentcore.amazonaws.com`** (the
   Gateway execution role's trust + the Lambda resource policy), not `bedrock.amazonaws.com`.
+
+## S3 input: key facts
+
+- `input_image.image_url` / `input_file.file_url` accept **`s3://`** URIs (and `data:`);
+  `http(s)` is rejected. The object needs a correct `Content-Type` (e.g. `image/png`)
+  or Bedrock returns HTTP 400.
+- **Permission model is caller-credential pass-through.** Verified decisively
+  (`probe_s3_input_perms.py`, same account, OCR-confirmed): the object is read even
+  with **no bucket policy** trusting Bedrock. So the identity making the Responses API
+  call just needs **`s3:GetObject`** on the object — **no Bedrock bucket policy required**.
+  (Contrast with Remote MCP, which is a service-side call needing `bedrock-agentcore` trust.)
+- Not tested: cross-account S3 reads, and `kms:Decrypt` for SSE-KMS objects.
 
 ## Example
 
